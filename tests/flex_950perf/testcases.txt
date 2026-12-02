@@ -1,0 +1,4 @@
+mojo_opset/mojo_opset/tests/perf/test_flex_attention_mfu_ext.py::test_flex_attention_full_perf
+mojo_opset/mojo_opset/tests/perf/test_flex_attention_mfu_ext.py::test_flex_attention_sparse_perf
+mojo_opset/mojo_opset/tests/perf/test_flex_attention_mfu_ext.py::test_flex_attention_bd_concat_perf
+mojo_opset/mojo_opset/tests/perf/test_flex_attention_mfu_ext.py::test_flex_attention_block_diag_causal_perf

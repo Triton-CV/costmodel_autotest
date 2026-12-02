@@ -1,0 +1,2 @@
+tests/flex_950perf/test_flex_950perf.py
+tests/mojo_opset_950perf/test_mojo_opset_950perf.py

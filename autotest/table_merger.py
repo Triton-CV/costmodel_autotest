@@ -1,0 +1,111 @@
+import json
+import pandas as pd
+
+from pathlib import Path
+
+KEY_COLUMNS = [
+    "Test Script",
+    "Test Name",
+    "Mask_Type",
+    "Name",
+    "Input Shapes",
+    "Input Data Types",
+]
+
+def append_result_table(source_file: Path, destination_file: Path):
+    source_data = pd.read_csv(source_file)
+
+    source_data.to_csv(
+        destination_file,
+        mode="a",
+        header=not destination_file.exists(),
+        index=False
+    )
+
+def parse_kernel_status_seed(jsonl_file):
+    rows = []
+    
+    if not jsonl_file.is_file():
+        raise FileNotFoundError(f"Seed table file not found: {jsonl_file}")
+
+    with open(jsonl_file, "r") as f:
+        for line in f:
+            data = json.loads(line)
+            rows.append({
+                "Name": data["kernel_name"],
+                "costmodel_status": data["status"],
+                "seed": data["seed"],
+            })
+
+    return pd.DataFrame(rows)
+
+def merge_perf_tables(
+    table1_file,
+    table1_tag,
+    table2_file,
+    table2_tag,
+    output_file,
+):
+    df1 = pd.read_csv(table1_file)
+    df2 = pd.read_csv(table2_file)
+
+    # Проверяем, что ключи уникальны в каждой таблице.
+    if df1.duplicated(KEY_COLUMNS).any():
+        raise RuntimeError("Duplicate keys found in first performance table")
+
+    if df2.duplicated(KEY_COLUMNS).any():
+        raise RuntimeError("Duplicate keys found in second performance table")
+
+    df1 = df1.rename(
+        columns={"Duration(us)": f"{table1_tag}(us)"}
+    )
+    df2 = df2.rename(
+        columns={"Duration(us)": f"{table2_tag}(us)"}
+    )
+
+    merged = df1.merge(
+        df2,
+        on=KEY_COLUMNS,
+        how="outer",
+        indicator=True,
+    )
+
+    missing_in_second = merged[merged["_merge"] == "left_only"]
+    missing_in_first = merged[merged["_merge"] == "right_only"]
+
+    for _, row in missing_in_second.iterrows():
+        print(
+            f"[WARNING] Key missing in second table: "
+            f"{row[KEY_COLUMNS].to_dict()}"
+        )
+
+    for _, row in missing_in_first.iterrows():
+        print(
+            f"[WARNING] Key missing in first table: "
+            f"{row[KEY_COLUMNS].to_dict()}"
+        )
+
+    merged = merged.drop(columns="_merge")
+
+    baseline_col = f"{table1_tag}(us)"
+    new_col = f"{table2_tag}(us)"
+
+    merged["Diff(%)"] = (
+        (merged[new_col] - merged[baseline_col])
+        / merged[baseline_col]
+        * 100
+    ).round(3)
+
+    cols = list(merged.columns)
+    cols.insert(-2, cols.pop(cols.index("Diff(%)")))
+
+    merged = merged[cols]
+    # kernel_info = parse_kernel_status_seed(seed_table_file)
+
+    # merged = merged.merge(
+    #     kernel_info,
+    #     on="Name",
+    #     how="left",
+    # )
+
+    merged.to_csv(output_file, index=False)
