@@ -44,8 +44,11 @@ def clean_workspace():
 
     for testcase in get_testcases():
         testcase_dir = WORKSPACE / testcase
-        shutil.rmtree(testcase_dir.parent / "npu_profiling", ignore_errors=True)
-        (testcase_dir.parent / "seeds.jsonl").unlink(missing_ok=True)
+        shutil.rmtree(
+            testcase_dir.parent / "mojo_opset" / "npu_profiling",
+            ignore_errors=True,
+        )
+        shutil.rmtree(testcase_dir.parent / "seeds", ignore_errors=True)
 
 if __name__ == '__main__':
     args = handle_args()

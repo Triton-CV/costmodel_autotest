@@ -11,7 +11,6 @@ class TestPipeline:
     def __init__(
         self,
         runner,
-        test_script,
         cwd,
         result_parser
     ):
@@ -20,14 +19,14 @@ class TestPipeline:
         self.cwd = cwd
         self.result_parser = result_parser
         
-    def run(self, mode, test_names):
+    def run(self, mode, testcases):
         handlers = {
             "collect_seeds": self.collect_seeds,
             "baseline": self.baseline,
             "with_seeds": self.with_seeds,
         }
 
-        handlers[mode](test_names)
+        handlers[mode](testcases)
                 
     def run_test(self, test_script, test_name, env):
         self.runner.run(
@@ -39,7 +38,6 @@ class TestPipeline:
         
     def collect_seeds(self, testcases):
         self.runner.reset_seeds_dir()
-        # self.runner.seed_table_file.unlink(missing_ok=True)
         for test_script, test_name in testcases:
             env = self._create_seed_collection_env()        
             self.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -101,7 +99,7 @@ class TestPipeline:
             test_result_file.unlink(missing_ok=True)
             self.runner.remove_npu_profiling_dir()
     
-    def analyze(self, test_names):
+    def analyze(self):
         baseline_perf_file = self.runner.baseline_perf_dir / "baseline_perf.csv"
         if not baseline_perf_file.is_file():
             raise FileNotFoundError(f"Baseline perf file not found: {baseline_perf_file}")

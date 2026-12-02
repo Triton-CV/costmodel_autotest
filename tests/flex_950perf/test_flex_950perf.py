@@ -1,8 +1,5 @@
 import os
-import sys
-import shutil
 import argparse
-import subprocess
 
 from pathlib import Path
 
@@ -17,17 +14,9 @@ TESTCASES_FILE = CUR_TEST_DIR / "testcases.txt"
 
 # Mojo infrastructure
 MOJO_OPSET_WORKSPACE_DIR = CUR_TEST_DIR / "mojo_opset"
-MOJO_OPSET_TEST_SCRIPT = MOJO_OPSET_WORKSPACE_DIR / "mojo_opset" / "tests" / "perf" / "test_flex_attention_mfu_ext.py"
 
 # misc
 NPU_PROFILING_DIR = MOJO_OPSET_WORKSPACE_DIR / "npu_profiling"
-
-test_names = [
-    "test_flex_attention_full_perf",
-    "test_flex_attention_sparse_perf",
-    "test_flex_attention_bd_concat_perf",
-    "test_flex_attention_block_diag_causal_perf"
-]
 
 kernel_names = [
     "flex_attention_kernel",
@@ -69,7 +58,6 @@ def create_pipeline(mode):
     
     pipeline = TestPipeline(
         runner=runner,
-        test_script=MOJO_OPSET_TEST_SCRIPT,
         cwd=MOJO_OPSET_WORKSPACE_DIR,
         result_parser=result_parser
     )
@@ -87,7 +75,7 @@ if __name__ == '__main__':
     runner, pipeline = create_pipeline(args.mode)
     
     if args.mode == "analysis":
-        pipeline.analyze(test_names)
+        pipeline.analyze()
     else:
         env = os.environ.copy()
 

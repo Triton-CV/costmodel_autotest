@@ -1,4 +1,3 @@
-import os
 import shutil
 import subprocess
 
@@ -20,7 +19,6 @@ class TestRunner:
         self.npu_profiling_dir = npu_profiling_dir
 
         self.seed_table_dir = self.test_dir / "seeds"                                
-        # self.seed_table_file = self.test_dir / "seeds.jsonl"            
         self.log_dir = workspace / "logs" / log_name / run_mode
         self.baseline_perf_dir = workspace / "logs" / log_name / "baseline" 
         self.with_seeds_perf_dir = workspace / "logs" / log_name / "with_seeds"
@@ -46,7 +44,7 @@ class TestRunner:
         log_file = self.log_dir / f"{log_name}.log"
         
         with open(log_file, "a") as log:
-            result = subprocess.run(
+            subprocess.run(
                 command,
                 stdout=log,
                 stderr=subprocess.STDOUT,
