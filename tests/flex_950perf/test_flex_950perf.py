@@ -6,7 +6,7 @@ from pathlib import Path
 from autotest.runner import TestRunner
 from autotest.npu_profiling_parser import parse_hw_950_perf
 
-from autotest.pipeline import TestPipeline
+from autotest.pipeline import *
 from autotest.misc import parse_testcases
 
 CUR_TEST_DIR = Path(__file__).resolve().parent
@@ -67,10 +67,7 @@ def create_pipeline(mode):
 if __name__ == '__main__':
     args = handle_args()  
     
-    testcases = [
-        (CUR_TEST_DIR / test_file, test_name)
-        for test_file, test_name in parse_testcases(TESTCASES_FILE)
-    ]
+    testcases = parse_testcases(TESTCASES_FILE, CUR_TEST_DIR)
     
     runner, pipeline = create_pipeline(args.mode)
     

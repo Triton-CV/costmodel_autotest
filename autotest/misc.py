@@ -1,6 +1,8 @@
 from pathlib import Path
 
-def parse_testcases(testcases_file: Path):
+from autotest.testcase import TestCase
+
+def parse_testcases(testcases_file: Path, base_dir: Path) -> list[TestCase]:
     testcases = []
 
     with testcases_file.open() as file:
@@ -17,6 +19,11 @@ def parse_testcases(testcases_file: Path):
                     f"Invalid testcase at line {line_number}: {line}"
                 )
 
-            testcases.append((Path(test_script), test_name))
+            testcases.append(
+                TestCase(
+                    script_path=base_dir / Path(test_script),
+                    name=test_name
+                )
+            )
 
     return testcases
