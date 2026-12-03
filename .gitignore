@@ -28,6 +28,9 @@ Thumbs.db
 
 logs/
 **/cache/
+**/seeds/
 
 /tests/flex_950perf/mojo_opset/
-/tests/flex_950perf/resource
+/tests/flex_950perf/resources
+
+/tests/mojo_opset_950perf/mojo_opset_test
