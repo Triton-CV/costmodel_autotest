@@ -25,3 +25,9 @@ Thumbs.db
 
 # Environment variables
 .env
+
+logs/
+**/cache/
+
+/tests/flex_950perf/mojo_opset/
+/tests/flex_950perf/resource
