@@ -4,6 +4,7 @@ import time
 import shutil
 import argparse
 import subprocess
+
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parent
@@ -31,10 +32,16 @@ def setup_environment():
 
 def handle_args():
     parser = argparse.ArgumentParser()
+    
     parser.add_argument(
         "--mode",
         choices=["collect_seeds", "baseline", "with_seeds", "analysis", "all", "all_with_collected_seeds"],
         required=True
+    )
+    parser.add_argument(
+        "--download_repo",
+        type=lambda x: x.lower() == "true",
+        default=True,
     )
     
     return parser.parse_args()
@@ -72,7 +79,10 @@ if __name__ == '__main__':
             
             start_time = time.perf_counter()
             subprocess.run(
-                ["python", testcase_path, "--mode", mode],
+                ["python", testcase_path, 
+                "--mode", mode,
+                "--download_repo", str(args.download_repo).lower(),
+                ],
                 env=env,
                 check=True
             )

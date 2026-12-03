@@ -8,17 +8,19 @@ def find_perf_file(source_dir, perf_filename="kernel_details.csv"):
         return None
     
     mojo_packed_dir = source_dir / "mojo_packed"
-    if not mojo_packed_dir.is_dir():
-         return None    
-    
-    perf_files = list(mojo_packed_dir.rglob(perf_filename))
-    
-    if len(perf_files) != 1:
+    if mojo_packed_dir.is_dir():
+        perf_files = list(mojo_packed_dir.rglob(perf_filename))
+    else:
+        perf_files = list(source_dir.rglob(perf_filename))
+        
+    if len(perf_files) > 1:
         raise RuntimeError(
             f"Expected exactly one perf file in {mojo_packed_dir}, "
             f"found {len(perf_files)}.\n"
             f"Logic for multiple perf files is not implemented."
         )
+    elif len(perf_files) < 1:
+        return None
         
     perf_file = perf_files[0]
     

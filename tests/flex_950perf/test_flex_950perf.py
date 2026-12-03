@@ -32,6 +32,12 @@ def handle_args():
         choices=["collect_seeds", "baseline", "with_seeds", "analysis"],
         required=True
     )
+
+    parser.add_argument(
+        "--download_repo",
+        type=lambda x: x.lower() == "true",
+        default=True,
+    )
     
     return parser.parse_args()
 
@@ -77,7 +83,10 @@ if __name__ == '__main__':
         env = os.environ.copy()
 
         runner.run(
-            command=["bash", CUR_TEST_DIR / "utils" / "setup_hw_950_perf.sh"],
+            command=[
+                "bash", CUR_TEST_DIR / "utils" / "setup_hw_950_perf.sh",
+                str(args.download_repo).lower(),
+            ],
             log_name="run",
             cwd=CUR_TEST_DIR,
             env=env
