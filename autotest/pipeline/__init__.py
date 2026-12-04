@@ -37,7 +37,7 @@ class TestPipeline:
                 env=env,
                 cwd=self.cwd
             )
-            print(f"    [INFO] Test '{testcase.name}' ended")
+            print(f"    [INFO] Test '{testcase.name}' finished")
             return True
         except subprocess.CalledProcessError as e:
             print(f"    [ERROR] Test '{testcase.name}' failed with exit code {e.returncode}")
