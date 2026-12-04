@@ -1,3 +1,4 @@
+import time
 import subprocess
 
 from autotest.pipeline.collect_seeds import collect_seeds 
@@ -30,6 +31,8 @@ class TestPipeline:
                 
     def run_test(self, testcase, env):
         print(f"    [INFO] Test '{testcase.name}' started")
+
+        start_time = time.perf_counter()
         try:
             self.runner.run(
                 command=["pytest", "-s", "-v", f"{testcase.script_path}::{testcase.name}"],
@@ -37,7 +40,15 @@ class TestPipeline:
                 env=env,
                 cwd=self.cwd
             )
-            print(f"    [INFO] Test '{testcase.name}' finished")
+
+            elapsed_time = time.perf_counter() - start_time
+            hours, remainder = divmod(int(elapsed_time), 3600)
+            minutes, seconds = divmod(remainder, 60)
+
+            print(
+                f"    [INFO] Test '{testcase.name}' finished"
+                f'in {hours:02d}:{minutes:02d}:{seconds:02d}'
+            )
             return True
         except subprocess.CalledProcessError as e:
             print(f"    [ERROR] Test '{testcase.name}' failed with exit code {e.returncode}")
