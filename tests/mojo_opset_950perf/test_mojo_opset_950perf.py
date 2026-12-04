@@ -78,7 +78,6 @@ if __name__ == '__main__':
         env.setdefault("TRITON_BENCH_METHOD", "npu")
         env.setdefault("MOJO_Backend", "ttx")
 
-        print(f'[COSTMODEL_TEST] run setup_hw_950_perf.sh')
         runner.run(
             command=[
                 "bash", CUR_TEST_DIR / "utils" / "setup_mojo_opset_950perf.sh", 
@@ -89,5 +88,4 @@ if __name__ == '__main__':
             env=env
         )
 
-        print(f'[COSTMODEL_TEST] run pipepine')
         pipeline.run(args.mode, testcases)

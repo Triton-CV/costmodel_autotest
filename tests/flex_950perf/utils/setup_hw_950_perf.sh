@@ -1,10 +1,16 @@
 #!/bin/bash
-source /data/b60119460/set_env.sh
-source /data/set_proxy.bash
 
 DOWNLOAD_REPO="$1"
 BRANCH=hw/950-perf
 REPO_DIR="./mojo_opset"
+
+if [[ -z "${PATH_TO_SET_ENV:-}" ]]; then
+    echo "PATH_TO_SET_ENV is not set" >&2
+    exit 1
+fi
+
+source "$PATH_TO_SET_ENV"
+source /data/set_proxy.bash
 
 if [[ "$DOWNLOAD_REPO" == "true" ]]; then
     rm -rf "$REPO_DIR"
