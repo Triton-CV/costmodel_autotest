@@ -11,7 +11,7 @@ def with_seeds(testcases, pipeline):
         env = create_with_seeds_env(seed_table_file)
         
         if not seed_table_file.is_file():
-            print(f"    [WARNING] Test '{str(testcase)}' skipped: seed table file not found in {seed_table_file}")
+            print(f"    [WARNING] Test '{str(testcase)}' skipped: seed table file not found in {seed_table_file}\n")
             continue
 
         if pipeline.run_test(testcase, env):

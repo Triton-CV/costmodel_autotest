@@ -47,7 +47,7 @@ class TestPipeline:
 
             print(
                 f"    [INFO] Test '{testcase.name}' finished"
-                f'in {hours:02d}:{minutes:02d}:{seconds:02d}'
+                f'in {hours:02d}:{minutes:02d}:{seconds:02d}\n'
             )
             return True
         except subprocess.CalledProcessError as e:
