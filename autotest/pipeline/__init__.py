@@ -29,7 +29,7 @@ class TestPipeline:
         handlers[mode](testcases, self)
                 
     def run_test(self, testcase, env):
-        print(f"[INFO] Test '{testcase.name}' started")
+        print(f"    [INFO] Test '{testcase.name}' started")
         try:
             self.runner.run(
                 command=["pytest", "-s", "-v", f"{testcase.script_path}::{testcase.name}"],
@@ -37,10 +37,10 @@ class TestPipeline:
                 env=env,
                 cwd=self.cwd
             )
-            print(f"[INFO] Test '{testcase.name}' ended")
+            print(f"    [INFO] Test '{testcase.name}' ended")
             return True
         except subprocess.CalledProcessError as e:
-            print(f"[ERROR] Test '{testcase.name}' failed with exit code {e.returncode}")
+            print(f"    [ERROR] Test '{testcase.name}' failed with exit code {e.returncode}")
             return False
     
     def analyze(self):
