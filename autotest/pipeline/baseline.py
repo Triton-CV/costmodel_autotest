@@ -17,19 +17,19 @@ def baseline(testcases, pipeline):
     
     env = create_baseline_env()
     for testcase in testcases:
-        pipeline.run_test(testcase, env)
-        
-        test_result_file = pipeline.result_parser(
-            pipeline.runner.baseline_perf_dir, 
-            testcase.script_name, 
-            testcase.name, 
-            str(testcase)
-        )
-        
-        append_result_table(
-            source_file=test_result_file,
-            destination_file=result_table_file
-        )
-        
-        test_result_file.unlink(missing_ok=True)
+        if pipeline.run_test(testcase, env):
+            test_result_file = pipeline.result_parser(
+                pipeline.runner.baseline_perf_dir, 
+                testcase.script_name, 
+                testcase.name, 
+                str(testcase)
+            )
+            
+            append_result_table(
+                source_file=test_result_file,
+                destination_file=result_table_file
+            )
+            
+            test_result_file.unlink(missing_ok=True)
+            
         pipeline.runner.remove_npu_profiling_dir()

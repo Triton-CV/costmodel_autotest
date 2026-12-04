@@ -1,3 +1,5 @@
+import subprocess
+
 from autotest.pipeline.collect_seeds import collect_seeds 
 from autotest.pipeline.baseline import baseline
 from autotest.pipeline.with_seeds import with_seeds
@@ -27,12 +29,19 @@ class TestPipeline:
         handlers[mode](testcases, self)
                 
     def run_test(self, testcase, env):
-        self.runner.run(
-            command=["pytest", "-s", "-v", f"{testcase.script_path}::{testcase.name}"],
-            log_name=testcase.name,
-            env=env,
-            cwd=self.cwd
-        )
+        print(f"[INFO] Test '{testcase.name}' started")
+        try:
+            self.runner.run(
+                command=["pytest", "-s", "-v", f"{testcase.script_path}::{testcase.name}"],
+                log_name=testcase.name,
+                env=env,
+                cwd=self.cwd
+            )
+            print(f"[INFO] Test '{testcase.name}' ended")
+            return True
+        except subprocess.CalledProcessError as e:
+            print(f"[ERROR] Test '{testcase.name}' failed with exit code {e.returncode}")
+            return False
     
     def analyze(self):
         baseline_perf_file = self.runner.baseline_perf_dir / "baseline_perf.csv"

@@ -9,22 +9,27 @@ def with_seeds(testcases, pipeline):
         seed_table_file = pipeline.runner.seed_table_dir / f"{str(testcase)}_seeds.jsonl"
             
         env = create_with_seeds_env(seed_table_file)
-        pipeline.run_test(testcase, env)
         
-        test_result_file = pipeline.result_parser(
-            pipeline.runner.with_seeds_perf_dir, 
-            testcase.script_name, 
-            testcase.name,
-            str(testcase),
-            seed_file=seed_table_file
-        )
-        
-        append_result_table(
-            source_file=test_result_file,
-            destination_file=result_table_file
-        )
-        
-        test_result_file.unlink(missing_ok=True)
+        if not seed_table_file.is_file():
+            print(f"[INFO] Test '{str(testcase)}' skipped: seed table file not found in {seed_table_file}")
+            continue
+
+        if pipeline.run_test(testcase, env):
+            test_result_file = pipeline.result_parser(
+                pipeline.runner.with_seeds_perf_dir, 
+                testcase.script_name, 
+                testcase.name,
+                str(testcase),
+                seed_file=seed_table_file
+            )
+            
+            append_result_table(
+                source_file=test_result_file,
+                destination_file=result_table_file
+            )
+            
+            test_result_file.unlink(missing_ok=True)
+            
         pipeline.runner.remove_npu_profiling_dir()
 
 def create_with_seeds_env(seed_table_file):

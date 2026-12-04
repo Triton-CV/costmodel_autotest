@@ -9,10 +9,10 @@ def collect_seeds(testcases, pipeline):
         env = create_seed_collection_env(pipeline)        
         pipeline.cache_dir.mkdir(parents=True, exist_ok=True)
 
-        pipeline.run_test(testcase, env)
+        if pipeline.run_test(testcase, env):
         
-        print_seeds(testcase, pipeline)
-        export_seeds(testcase, pipeline)
+            print_seeds(testcase, pipeline)
+            export_seeds(testcase, pipeline)
         
         shutil.rmtree(pipeline.cache_dir, ignore_errors=True)
 
@@ -54,4 +54,4 @@ def create_seed_collection_env(pipeline):
     if not env.get("TRITON_ASCEND_CV_COST_HARDWARE_CONFIG"):
         print("[WARNING] 'TRITON_ASCEND_CV_COST_HARDWARE_CONFIG' is not set")
     
-    return env 
+    return env

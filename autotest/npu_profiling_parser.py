@@ -57,7 +57,7 @@ def parse_hw_950_perf(npu_profiling_dir, kernel_names, output_dir, test_script, 
         perf_file = find_perf_file(test_dir)
 
         if perf_file is None:
-            print(f'[WARNING][PARSER] No perf_file in "{test_dir}"')
+            print(f'[WARNING] No perf_file in "{test_dir}"')
             continue
 
         npu_profiling_sub_dir = test_dir.name
@@ -65,7 +65,7 @@ def parse_hw_950_perf(npu_profiling_dir, kernel_names, output_dir, test_script, 
         perf_tables.append(perf_table)
         
     if not perf_tables:
-        print('[ERROR][PARSER] No perf tables found')
+        print('[ERROR] No perf tables found')
         return
     
     result = pd.concat(perf_tables, ignore_index=True)

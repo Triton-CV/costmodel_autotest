@@ -75,7 +75,7 @@ if __name__ == '__main__':
         for testcase in get_testcases():
             testcase_path = WORKSPACE / testcase
             
-            print(f'[COSTMODEL_TEST] Started "{mode}" stage for testcase "{testcase}"')
+            print(f'[INFO] Started "{mode}" stage for testcase "{testcase}"')
             
             start_time = time.perf_counter()
             subprocess.run(
