@@ -6,7 +6,7 @@ from pathlib import Path
 KEY_COLUMNS = [
     "Test Script",
     "Test Name",
-    "Mask_Type",
+    "NPU profiling subdir",
     "Name",
     "Input Shapes",
     "Input Data Types",

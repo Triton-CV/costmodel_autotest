@@ -26,16 +26,17 @@ def find_perf_file(source_dir, perf_filename="kernel_details.csv"):
     
     return perf_file
 
-def parse_table(table_file, mask_type, kernel_names=None):
+def parse_table(table_file, npu_profiling_sub_dir, kernel_names=None):
     df = pd.read_csv(table_file)
 
+    keep_rows = ~df["Name"].str.contains("aclnn", na=False)
     if kernel_names is not None:
-        result = df.loc[
-            df["Name"].isin(kernel_names),
-            ["Name", "Input Shapes", "Input Data Types", "Duration(us)"],
-        ]
-    else:
-        result = df[["Name", "Input Shapes", "Input Data Types", "Duration(us)"]]
+        keep_rows &= df["Name"].isin(kernel_names)
+
+    result = df.loc[
+        keep_rows,
+        ["Name", "Input Shapes", "Input Data Types", "Duration(us)"],
+    ]
 
     result = (
         result
@@ -46,7 +47,7 @@ def parse_table(table_file, mask_type, kernel_names=None):
         .mean()
     )
 
-    result.insert(0, "Mask_Type", mask_type)
+    result.insert(0, "NPU profiling subdir", npu_profiling_sub_dir)
 
     return result
 
@@ -59,8 +60,8 @@ def parse_hw_950_perf(npu_profiling_dir, kernel_names, output_dir, test_script, 
             print(f'[WARNING][PARSER] No perf_file in "{test_dir}"')
             continue
 
-        mask_type = test_dir.name         
-        perf_table = parse_table(perf_file, mask_type, kernel_names)
+        npu_profiling_sub_dir = test_dir.name
+        perf_table = parse_table(perf_file, npu_profiling_sub_dir, kernel_names)
         perf_tables.append(perf_table)
         
     if not perf_tables:
