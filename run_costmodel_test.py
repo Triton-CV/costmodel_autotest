@@ -91,6 +91,6 @@ if __name__ == '__main__':
             minutes, seconds = divmod(remainder, 60)
 
             print(
-                f'[COSTMODEL_TEST] Testcase "{testcase}" finished with "{mode}" mode i'
+                f'[INFO] Testcase "{testcase}" finished with "{mode}" mode '
                 f'in {hours:02d}:{minutes:02d}:{seconds:02d}'
             )
