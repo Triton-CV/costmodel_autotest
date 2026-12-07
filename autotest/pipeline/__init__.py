@@ -46,12 +46,12 @@ class TestPipeline:
             minutes, seconds = divmod(remainder, 60)
 
             print(
-                f"    [INFO] Test '{testcase.name}' finished"
+                f"    [INFO] Test '{testcase.name}' finished "
                 f'in {hours:02d}:{minutes:02d}:{seconds:02d}\n'
             )
             return True
         except subprocess.CalledProcessError as e:
-            print(f"    [ERROR] Test '{testcase.name}' failed with exit code {e.returncode}")
+            print(f"    [ERROR] Test '{testcase.name}' failed with exit code {e.returncode}\n")
             return False
     
     def analyze(self):
