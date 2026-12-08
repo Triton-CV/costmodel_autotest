@@ -33,6 +33,7 @@ def parse_kernel_status_seed(jsonl_file):
             data = json.loads(line)
             rows.append({
                 "Name": data["kernel_name"],
+                "hash": data["hash"],
                 "costmodel_status": data["status"],
                 "seed": data["seed"],
             })
