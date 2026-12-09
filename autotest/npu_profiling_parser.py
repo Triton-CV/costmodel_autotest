@@ -75,7 +75,7 @@ def parse_hw_950_perf(npu_profiling_dir, kernel_names, output_dir, test_script, 
 
         result = result.merge(
             seed_table,
-            on=["Name", "hash"],
+            on="Name",
             how="left",
         )
         
