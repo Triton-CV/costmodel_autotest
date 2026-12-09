@@ -24,7 +24,7 @@ def append_result_table(source_file: Path, destination_file: Path):
 
 def parse_kernel_status_seed(jsonl_file):
     rows = []
-    
+
     if not jsonl_file.is_file():
         raise FileNotFoundError(f"Seed table file not found: {jsonl_file}")
 
@@ -37,7 +37,24 @@ def parse_kernel_status_seed(jsonl_file):
                 "seed": data["seed"],
             })
 
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+
+    if df.empty:
+        return df
+
+    result = (
+        df.groupby("Name", as_index=False)
+        .agg({
+            "costmodel_status": lambda x: ", ".join(
+                map(str, x.unique())
+            ),
+            "seed": lambda x: ", ".join(
+                map(str, x.unique())
+            ),
+        })
+    )
+
+    return result
 
 def merge_perf_tables(
     table1_file,
