@@ -1,3 +1,4 @@
+import re
 import json
 import pandas as pd
 
@@ -11,6 +12,9 @@ KEY_COLUMNS = [
     "Input Shapes",
     "Input Data Types",
 ]
+
+def normalize_subdir(subdir):
+    return re.sub(r"_\d{14}$", "", str(subdir))
 
 def append_result_table(source_file: Path, destination_file: Path):
     source_data = pd.read_csv(source_file)
@@ -66,6 +70,14 @@ def merge_perf_tables(
     df1 = pd.read_csv(table1_file)
     df2 = pd.read_csv(table2_file)
 
+    # Normalize NPU profiling subdir timestamps
+    df1["NPU profiling subdir"] = (
+        df1["NPU profiling subdir"].apply(normalize_subdir)
+    )
+    df2["NPU profiling subdir"] = (
+        df2["NPU profiling subdir"].apply(normalize_subdir)
+    )
+
     # Проверяем, что ключи уникальны в каждой таблице.
     if df1.duplicated(KEY_COLUMNS).any():
         raise RuntimeError("Duplicate keys found in first performance table")
@@ -117,12 +129,5 @@ def merge_perf_tables(
     cols.insert(-2, cols.pop(cols.index("Diff(%)")))
 
     merged = merged[cols]
-    # kernel_info = parse_kernel_status_seed(seed_table_file)
-
-    # merged = merged.merge(
-    #     kernel_info,
-    #     on="Name",
-    #     how="left",
-    # )
 
     merged.to_csv(output_file, index=False)

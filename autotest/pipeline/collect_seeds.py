@@ -3,8 +3,11 @@ import shutil
 
 import autotest.pipeline.utils.collect_cv_seeds as collect_cv_seeds 
 
+from pathlib import Path
+
 def collect_seeds(testcases, pipeline):
-    pipeline.runner.reset_seeds_dir()
+    # pipeline.runner.reset_seeds_dir()
+    pipeline.runner.make_seeds_dir()
     for testcase in testcases:
         env = create_seed_collection_env(pipeline)        
         pipeline.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -18,6 +21,10 @@ def collect_seeds(testcases, pipeline):
 
 def export_seeds(testcase, pipeline):
     seed_table_file = pipeline.runner.seed_table_dir / f"{str(testcase)}_seeds.jsonl"
+    
+    if seed_table_file.exists():
+        print(f"[WARNING] seed_table_file '{seed_table_file}' will be rewritten")
+        
     pipeline.runner.run_callable(
         func=collect_cv_seeds.main,
         args=[

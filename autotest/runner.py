@@ -32,6 +32,9 @@ class TestRunner:
                        
     def reset_seeds_dir(self):
         shutil.rmtree(self.seed_table_dir, ignore_errors=True)
+        self.seed_table_dir.mkdir(parents=True, exist_ok=True)  
+        
+    def make_seeds_dir(self):
         self.seed_table_dir.mkdir(parents=True, exist_ok=True)        
 
     def _prepare(self):        
