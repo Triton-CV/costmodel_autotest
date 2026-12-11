@@ -13,7 +13,7 @@ CUR_TEST_DIR = Path(__file__).resolve().parent
 TESTCASES_FILE = CUR_TEST_DIR / "testcases.txt"
 
 # Mojo infrastructure
-MOJO_OPSET_WORKSPACE_DIR = CUR_TEST_DIR / "mojo_opset"
+MOJO_OPSET_WORKSPACE_DIR = CUR_TEST_DIR / "dsa"
 
 # misc
 NPU_PROFILING_DIR = MOJO_OPSET_WORKSPACE_DIR / "npu_profiling"
@@ -58,7 +58,7 @@ def create_pipeline(mode):
         workspace=Path(os.environ["WORKSPACE"]),
         test_dir=CUR_TEST_DIR,
         run_mode=mode,
-        log_name="flex_attention",
+        log_name="dsa",
         npu_profiling_dir=NPU_PROFILING_DIR
     )        
     
