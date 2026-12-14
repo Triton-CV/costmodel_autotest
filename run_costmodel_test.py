@@ -8,7 +8,7 @@ from pathlib import Path
 
 from datetime import datetime
 
-from autotest.table_merger import merge_csv_for_modes
+from autotest.table_merger import merge_csv_for_modes, merge_perf_tables
 
 WORKSPACE = Path(__file__).resolve().parent
 TESTCASES_FILE = WORKSPACE / "testcases.txt"
@@ -77,7 +77,13 @@ def analyze():
         print("[ERROR] Log dir '{latest_log_folder}' does not exist")
         return
 
-    merge_csv_for_modes(latest_log_folder, WORKSPACE)
+    merge_csv_for_modes(latest_log_folder, latest_log_folder)
+
+    merge_perf_tables(
+        latest_log_folder / "baseline.csv", "baseline",
+        latest_log_folder / "with_seeds.csv", "with_seeds", 
+        WORKSPACE / "result_perf.csv" 
+    )
 
 if __name__ == '__main__':
     args = handle_args()
