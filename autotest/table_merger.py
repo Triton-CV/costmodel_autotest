@@ -16,6 +16,22 @@ KEY_COLUMNS = [
 def normalize_subdir(subdir):
     return re.sub(r"_\d{14}$", "", str(subdir))
 
+def copy_csv_from_folder_to_result_csv(folder_path, output_path):
+    folder = Path(folder_path)
+    output = Path(output_path)
+
+    csv_files = sorted(folder.glob("*.csv"))
+
+    with output.open("w", encoding="utf-8") as outfile:
+        for i, csv_file in enumerate(csv_files):
+            with csv_file.open("r", encoding="utf-8") as infile:
+                lines = infile.readlines()
+
+                if i == 0:
+                    outfile.writeliens(lines)
+                else:
+                    outfile.writelines(lines[1:])
+
 def append_result_table(source_file: Path, destination_file: Path):
     source_data = pd.read_csv(source_file)
 

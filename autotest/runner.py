@@ -23,8 +23,10 @@ class TestRunner:
 
         timestamp = os.environ.get("TEST_TIMESTAMP")                                
         self.log_dir = workspace / "logs" / timestamp / log_name / run_mode
-        self.baseline_perf_dir = workspace / "logs" / log_name / "baseline" 
-        self.with_seeds_perf_dir = workspace / "logs" / log_name / "with_seeds"
+        self.perf_dir = workspace / "logs" / timestamp / log_name
+
+        self.baseline_perf_dir = workspace / "logs" / timestamp / log_name / "baseline" 
+        self.with_seeds_perf_dir = workspace / "logs" / timestamp / log_name / "with_seeds"
         
         self.analysis_results_dir = workspace / "logs" / log_name / "analysis"
          
