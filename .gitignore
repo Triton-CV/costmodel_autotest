@@ -34,3 +34,6 @@ logs/
 /tests/flex_950perf/resources
 
 /tests/mojo_opset_950perf/mojo_opset_test
+
+*.csv
+
