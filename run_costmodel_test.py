@@ -75,7 +75,7 @@ def get_latest_log_folder():
 
     return latest_log_folder
 
-def analyze():
+def analyze(env):
     logs_folder = WORKSPACE / "logs"
     latest_log_folder = get_latest_log_folder()
 
@@ -93,7 +93,8 @@ def analyze():
     if not with_seeds_perf_file.is_file():
         raise FileNotFoundError(f"With seeds perf file not found: {with_seeds_perf_file}")    
 
-    result_file = WORKSPACE / "result_perf.csv"
+    timestamp = env["TEST_TIMESTAMP"]
+    result_file = WORKSPACE / f"result_perf_{timestamp}.csv"
 
     merge_perf_tables(
         baseline_perf_file, "baseline",
@@ -111,7 +112,7 @@ if __name__ == '__main__':
     env = setup_environment()
     for mode in pipeline:
         if mode == "analysis":
-            analyze()
+            analyze(env)
         else:
             for testcase in get_testcases():
                 testcase_path = WORKSPACE / testcase
