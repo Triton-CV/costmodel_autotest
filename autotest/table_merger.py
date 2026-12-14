@@ -76,6 +76,30 @@ def parse_kernel_status_seed(jsonl_file):
 
     return result
 
+def merge_csv_for_modes(folder_path, output_folder):
+    folder = Path(folder_path)
+    output = Path(output_folder)
+    output.mkdir(parents=True, exist_ok=True)
+
+    for filename in ("baseline.csv", "with_seeds.csv"):
+        csv_files = sorted(folder.rglob(filename))
+        output_path = output / filename
+
+        if not csv_files:
+            continue
+
+        with output_path.open("w", encoding="utf-8") as outfile:
+            for i, csv_file in enumerate(csv_files):
+                with csv_file.open("r", encoding="utf-8") as infile:
+                    lines = infile.readlines()
+
+                    if i == 0:
+                        outfile.writelines(lines)
+                    else:
+                        outfile.writelines(lines[1:])
+
+        # print(f"Merged {len(csv_files)} files into {output_path}")
+
 def merge_perf_tables(
     table1_file,
     table1_tag,

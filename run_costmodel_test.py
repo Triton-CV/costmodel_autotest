@@ -8,6 +8,8 @@ from pathlib import Path
 
 from datetime import datetime
 
+from autotest.table_merger import merge_csv_for_modes
+
 WORKSPACE = Path(__file__).resolve().parent
 TESTCASES_FILE = WORKSPACE / "testcases.txt"
 
@@ -63,6 +65,16 @@ def clean_workspace():
         )
         shutil.rmtree(testcase_dir.parent / "seeds", ignore_errors=True)
 
+def analyze():
+    timestamp = env["TEST_TIMESTAMP"]
+    logs_dir = WORKSPACE / "logs" / timestamp
+
+    if not logs_dir.is_dir():
+        print("[ERROR] Logs dir '{logs_dir}' does not exist")
+        return
+
+    merge_csv_for_modes(logs_dir, WORKSPACE)
+
 if __name__ == '__main__':
     args = handle_args()
     pipeline = args.pipeline
@@ -70,26 +82,29 @@ if __name__ == '__main__':
     
     env = setup_environment()
     for mode in pipeline:
-        for testcase in get_testcases():
-            testcase_path = WORKSPACE / testcase
-            
-            print(f'[INFO] Testcase "{testcase} started with "{mode}" mode')
-            
-            start_time = time.perf_counter()
-            subprocess.run(
-                ["python", testcase_path, 
-                "--mode", mode,
-                "--download_repo", str(args.download_repo).lower(),
-                ],
-                env=env,
-                check=True
-            )
-            
-            elapsed_time = time.perf_counter() - start_time
-            hours, remainder = divmod(int(elapsed_time), 3600)
-            minutes, seconds = divmod(remainder, 60)
+        if mode == "analysis":
+            analyze()
+        else:
+            for testcase in get_testcases():
+                testcase_path = WORKSPACE / testcase
+                
+                print(f'[INFO] Testcase "{testcase} started with "{mode}" mode')
+                
+                start_time = time.perf_counter()
+                subprocess.run(
+                    ["python", testcase_path, 
+                    "--mode", mode,
+                    "--download_repo", str(args.download_repo).lower(),
+                    ],
+                    env=env,
+                    check=True
+                )
+                
+                elapsed_time = time.perf_counter() - start_time
+                hours, remainder = divmod(int(elapsed_time), 3600)
+                minutes, seconds = divmod(remainder, 60)
 
-            print(
-                f'[INFO] Testcase "{testcase}" finished with "{mode}" mode '
-                f'in {hours:02d}:{minutes:02d}:{seconds:02d}'
-            )
+                print(
+                    f'[INFO] Testcase "{testcase}" finished with "{mode}" mode '
+                    f'in {hours:02d}:{minutes:02d}:{seconds:02d}'
+                )
