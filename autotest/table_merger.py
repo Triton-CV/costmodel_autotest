@@ -100,6 +100,29 @@ def merge_csv_for_modes(folder_path, output_folder):
 
         # print(f"Merged {len(csv_files)} files into {output_path}")
 
+
+def recursively_merge_csv_by_name(folder_path, output_folder, filename):
+    folder = Path(folder_path)
+    output = Path(output_folder)
+    output.mkdir(parents=True, exist_ok=True)
+
+    csv_files = sorted(folder.rglob(filename))
+    output_path = output / filename
+
+    if not csv_files:
+        print(f"[ERROR] Can not parse '{filename}' in '{folder_path}'")
+        return
+
+    with output_path.open("w", encoding="utf-8") as outfile:
+        for i, csv_file in enumerate(csv_files):
+            with csv_file.open("r", encoding="utf-8") as infile:
+                lines = infile.readlines()
+
+                if i == 0:
+                    outfile.writelines(lines)
+                else:
+                    outfile.writelines(lines[1:])
+
 def merge_perf_tables(
     table1_file,
     table1_tag,

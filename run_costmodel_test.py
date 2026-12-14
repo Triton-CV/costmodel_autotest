@@ -8,7 +8,7 @@ from pathlib import Path
 
 from datetime import datetime
 
-from autotest.table_merger import merge_csv_for_modes, merge_perf_tables
+from autotest.table_merger import recursively_merge_csv_by_name, merge_perf_tables
 
 WORKSPACE = Path(__file__).resolve().parent
 TESTCASES_FILE = WORKSPACE / "testcases.txt"
@@ -65,25 +65,43 @@ def clean_workspace():
         )
         shutil.rmtree(testcase_dir.parent / "seeds", ignore_errors=True)
 
-def analyze():
+def get_latest_log_folder():
     logs_folder = WORKSPACE / "logs"
     latest_log_folder = max(
         (p for p in logs_folder.iterdir() if p.is_dir()),
         key=lambda p: p.stat().st_mtime,
         default=None
-    )
+    ) 
+
+    return latest_log_folder
+
+def analyze():
+    logs_folder = WORKSPACE / "logs"
+    latest_log_folder = get_latest_log_folder()
 
     if not latest_log_folder.is_dir():
         print("[ERROR] Log dir '{latest_log_folder}' does not exist")
         return
 
-    merge_csv_for_modes(latest_log_folder, latest_log_folder)
+    # merge_csv_for_modes(latest_log_folder, latest_log_folder)
+
+    baseline_perf_file = WORKSPACE / "baseline.csv"
+    if not baseline_perf_file.is_file():
+        raise FileNotFoundError(f"Baseline perf file not found: {baseline_perf_file}")
+
+    with_seeds_perf_file = WORKSPACE / "with_seeds.csv"                
+    if not with_seeds_perf_file.is_file():
+        raise FileNotFoundError(f"With seeds perf file not found: {with_seeds_perf_file}")    
+
+    result_file = WORKSPACE / "result_perf.csv"
 
     merge_perf_tables(
-        latest_log_folder / "baseline.csv", "baseline",
-        latest_log_folder / "with_seeds.csv", "with_seeds", 
-        WORKSPACE / "result_perf.csv" 
+        baseline_perf_file, "baseline",
+        with_seeds_perf_file, "with_seeds", 
+        result_file
     )
+
+    print(f"[INFO] 'Baseline' vs 'with seeds' analysis is written to '{result_file}'")
 
 if __name__ == '__main__':
     args = handle_args()
@@ -109,6 +127,13 @@ if __name__ == '__main__':
                     env=env,
                     check=True
                 )
+
+                latest_log_folder = get_latest_log_folder()
+
+                if mode == "baseline":
+                    recursively_merge_csv_by_name(latest_log_folder, WORKSPACE, "baseline.csv")
+                elif mode == "with_seeds":
+                    recursively_merge_csv_by_name(latest_log_folder, WORKSPACE, "with_seeds.csv")
                 
                 elapsed_time = time.perf_counter() - start_time
                 hours, remainder = divmod(int(elapsed_time), 3600)
