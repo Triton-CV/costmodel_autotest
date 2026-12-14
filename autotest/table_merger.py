@@ -28,7 +28,7 @@ def copy_csv_from_folder_to_result_csv(folder_path, output_path):
                 lines = infile.readlines()
 
                 if i == 0:
-                    outfile.writeliens(lines)
+                    outfile.writelines(lines)
                 else:
                     outfile.writelines(lines[1:])
 
