@@ -66,14 +66,18 @@ def clean_workspace():
         shutil.rmtree(testcase_dir.parent / "seeds", ignore_errors=True)
 
 def analyze():
-    timestamp = env["TEST_TIMESTAMP"]
-    logs_dir = WORKSPACE / "logs" / timestamp
+    logs_folder = WORKSPACE / "logs"
+    latest_log_folder = max(
+        (p for p in logs_folder.iterdir() if p.is_dir()),
+        key=lambda p: p.stat().st_mtime,
+        default=None
+    )
 
-    if not logs_dir.is_dir():
-        print("[ERROR] Logs dir '{logs_dir}' does not exist")
+    if not latest_log_folder.is_dir():
+        print("[ERROR] Log dir '{latest_log_folder}' does not exist")
         return
 
-    merge_csv_for_modes(logs_dir, WORKSPACE)
+    merge_csv_for_modes(latest_log_folder, WORKSPACE)
 
 if __name__ == '__main__':
     args = handle_args()
