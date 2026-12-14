@@ -6,6 +6,8 @@ import subprocess
 
 from pathlib import Path
 
+from datetime import datetime
+
 WORKSPACE = Path(__file__).resolve().parent
 TESTCASES_FILE = WORKSPACE / "testcases.txt"
 
@@ -27,16 +29,21 @@ def setup_environment():
         else f"{WORKSPACE}{os.pathsep}{pythonpath}"
     )
 
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    env["TEST_TIMESTAMP"] = timestamp
+
     return env
 
 def handle_args():
     parser = argparse.ArgumentParser()
     
     parser.add_argument(
-        "--mode",
-        choices=["collect_seeds", "baseline", "with_seeds", "analysis", "all", "all_with_collected_seeds"],
+        "--pipeline",
+        nargs="+",
+        choices=["collect_seeds", "baseline", "with_seeds", "analysis"],
         required=True
     )
+
     parser.add_argument(
         "--download_repo",
         type=lambda x: x.lower() == "true",
@@ -58,19 +65,11 @@ def clean_workspace():
 
 if __name__ == '__main__':
     args = handle_args()
-    
-    if args.mode == "all":
-        modes = ["collect_seeds", "baseline", "with_seeds", "analysis"]
-    elif args.mode == "all_with_collected_seeds":
-        modes = ["baseline", "with_seeds", "analysis"]
-    else:
-        modes = [args.mode]
-    
-    if args.mode == "all":
-        clean_workspace()
+    pipeline = args.pipeline
+    # clean_workspace()
     
     env = setup_environment()
-    for mode in modes:
+    for mode in pipeline:
         for testcase in get_testcases():
             testcase_path = WORKSPACE / testcase
             

@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 
@@ -18,8 +19,10 @@ class TestRunner:
         self.run_mode = run_mode
         self.npu_profiling_dir = npu_profiling_dir
 
-        self.seed_table_dir = self.test_dir / "seeds"                                
-        self.log_dir = workspace / "logs" / log_name / run_mode
+        self.seed_table_dir = self.test_dir / "seeds"
+
+        timestamp = os.environ.get("TEST_TIMESTAMP")                                
+        self.log_dir = workspace / "logs" / timestamp / log_name / run_mode
         self.baseline_perf_dir = workspace / "logs" / log_name / "baseline" 
         self.with_seeds_perf_dir = workspace / "logs" / log_name / "with_seeds"
         
