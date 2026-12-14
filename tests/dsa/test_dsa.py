@@ -84,7 +84,7 @@ if __name__ == '__main__':
 
         runner.run(
             command=[
-                "bash", CUR_TEST_DIR / "utils" / "setup_dsa.sh",
+                "bash", CUR_TEST_DIR / "setup_dsa.sh",
                 str(args.download_repo).lower(),
             ],
             log_name="run",

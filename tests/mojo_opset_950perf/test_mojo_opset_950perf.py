@@ -80,7 +80,7 @@ if __name__ == '__main__':
 
         runner.run(
             command=[
-                "bash", CUR_TEST_DIR / "utils" / "setup_mojo_opset_950perf.sh", 
+                "bash", CUR_TEST_DIR / "setup_mojo_opset_950perf.sh", 
                 str(args.download_repo).lower()
             ],
             log_name="run",
