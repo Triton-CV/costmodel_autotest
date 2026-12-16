@@ -8,32 +8,35 @@ def find_perf_file(source_dir, perf_filename="kernel_details.csv"):
         return None
     
     mojo_packed_dir = source_dir / "mojo_packed"
-    if not mojo_packed_dir.is_dir():
-         return None    
-    
-    perf_files = list(mojo_packed_dir.rglob(perf_filename))
-    
-    if len(perf_files) != 1:
+    if mojo_packed_dir.is_dir():
+        perf_files = list(mojo_packed_dir.rglob(perf_filename))
+    else:
+        perf_files = list(source_dir.rglob(perf_filename))
+        
+    if len(perf_files) > 1:
         raise RuntimeError(
             f"Expected exactly one perf file in {mojo_packed_dir}, "
             f"found {len(perf_files)}.\n"
             f"Logic for multiple perf files is not implemented."
         )
+    elif len(perf_files) < 1:
+        return None
         
     perf_file = perf_files[0]
     
     return perf_file
 
-def parse_table(table_file, mask_type, kernel_names=None):
+def parse_table(table_file, npu_profiling_sub_dir, kernel_names=None):
     df = pd.read_csv(table_file)
 
+    keep_rows = ~df["Name"].str.contains("aclnn", na=False)
     if kernel_names is not None:
-        result = df.loc[
-            df["Name"].isin(kernel_names),
-            ["Name", "Input Shapes", "Input Data Types", "Duration(us)"],
-        ]
-    else:
-        result = df[["Name", "Input Shapes", "Input Data Types", "Duration(us)"]]
+        keep_rows &= df["Name"].isin(kernel_names)
+
+    result = df.loc[
+        keep_rows,
+        ["Name", "Input Shapes", "Input Data Types", "Duration(us)"],
+    ]
 
     result = (
         result
@@ -44,7 +47,7 @@ def parse_table(table_file, mask_type, kernel_names=None):
         .mean()
     )
 
-    result.insert(0, "Mask_Type", mask_type)
+    result.insert(0, "NPU profiling subdir", npu_profiling_sub_dir)
 
     return result
 
@@ -54,15 +57,15 @@ def parse_hw_950_perf(npu_profiling_dir, kernel_names, output_dir, test_script, 
         perf_file = find_perf_file(test_dir)
 
         if perf_file is None:
-            print(f'[WARNING][PARSER] No perf_file in "{test_dir}"')
+            print(f'        [WARNING] No perf_file in "{test_dir}"')
             continue
 
-        mask_type = test_dir.name         
-        perf_table = parse_table(perf_file, mask_type, kernel_names)
+        npu_profiling_sub_dir = test_dir.name
+        perf_table = parse_table(perf_file, npu_profiling_sub_dir, kernel_names)
         perf_tables.append(perf_table)
         
     if not perf_tables:
-        print('[ERROR][PARSER] No perf tables found')
+        print('     [ERROR] No perf tables found')
         return
     
     result = pd.concat(perf_tables, ignore_index=True)
