@@ -1,6 +1,7 @@
 
 # Python
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *.egg-info/
 dist/
@@ -25,3 +26,18 @@ Thumbs.db
 
 # Environment variables
 .env
+
+logs/
+**/cache/
+**/seeds/
+
+/tests/flex_950perf/mojo_opset/
+/tests/flex_950perf/resources
+
+/tests/mojo_opset_950perf/mojo_opset_test
+
+/tests/dsa/triton-ascend-kernels
+/tests/dsa/triton_ascend_kernels
+
+*.csv
+

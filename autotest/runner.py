@@ -19,13 +19,16 @@ class TestRunner:
         self.run_mode = run_mode
         self.npu_profiling_dir = npu_profiling_dir
 
-        self.seed_table_dir = self.test_dir / "seeds"                                
-        # self.seed_table_file = self.test_dir / "seeds.jsonl"            
-        self.log_dir = workspace / "logs" / log_name / run_mode
-        self.baseline_perf_dir = workspace / "logs" / log_name / "baseline" 
-        self.with_seeds_perf_dir = workspace / "logs" / log_name / "with_seeds"
+        self.seed_table_dir = self.test_dir / "seeds"
+
+        self.timestamp = os.environ.get("TEST_TIMESTAMP")
+        self.log_dir = workspace / "logs" / self.timestamp / log_name / run_mode
+        self.perf_dir = workspace / "logs" / self.timestamp / log_name
+
+        # self.baseline_perf_dir = workspace / "logs" / self.timestamp / log_name / "baseline" 
+        # self.with_seeds_perf_dir = workspace / "logs" / self.timestamp / log_name / "with_seeds"
         
-        self.analysis_results_dir = workspace / "logs" / log_name / "analysis"
+        # self.analysis_results_dir = workspace / "logs" / log_name / "analysis"
          
         self._prepare()
                        
@@ -34,6 +37,9 @@ class TestRunner:
                        
     def reset_seeds_dir(self):
         shutil.rmtree(self.seed_table_dir, ignore_errors=True)
+        self.seed_table_dir.mkdir(parents=True, exist_ok=True)  
+        
+    def make_seeds_dir(self):
         self.seed_table_dir.mkdir(parents=True, exist_ok=True)        
 
     def _prepare(self):        
@@ -46,7 +52,7 @@ class TestRunner:
         log_file = self.log_dir / f"{log_name}.log"
         
         with open(log_file, "a") as log:
-            result = subprocess.run(
+            subprocess.run(
                 command,
                 stdout=log,
                 stderr=subprocess.STDOUT,

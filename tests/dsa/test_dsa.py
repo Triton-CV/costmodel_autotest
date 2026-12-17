@@ -1,0 +1,88 @@
+import os
+import argparse
+
+from pathlib import Path
+
+from autotest.runner import TestRunner
+from autotest.npu_profiling_parser import parse_hw_950_perf
+
+from autotest.pipeline import *
+from autotest.misc import parse_testcases
+
+CUR_TEST_DIR = Path(__file__).resolve().parent
+TESTCASES_FILE = CUR_TEST_DIR / "testcases.txt"
+
+# Mojo infrastructure
+DSA_WORKSPACE_DIR = CUR_TEST_DIR / "triton_ascend_kernels"
+
+# misc
+NPU_PROFILING_DIR = DSA_WORKSPACE_DIR / "npu_profiling"
+
+def handle_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--mode",
+        choices=["collect_seeds", "baseline", "with_seeds", "analysis"],
+        required=True
+    )
+
+    parser.add_argument(
+        "--download_repo",
+        type=lambda x: x.lower() == "true",
+        default=True,
+    )
+    
+    return parser.parse_args()
+
+def create_pipeline(mode):
+    result_parser=None
+    if mode != "analysis":
+        result_parser = lambda perf_dir, test_script, test_name, perf_name, seed_file=None: parse_hw_950_perf(
+            NPU_PROFILING_DIR,
+            None,
+            perf_dir,
+            test_script,
+            test_name,
+            perf_name,
+            seed_file=seed_file
+        )
+    
+    runner = TestRunner(
+        workspace=Path(os.environ["WORKSPACE"]),
+        test_dir=CUR_TEST_DIR,
+        run_mode=mode,
+        log_name="dsa",
+        npu_profiling_dir=NPU_PROFILING_DIR
+    )        
+    
+    pipeline = TestPipeline(
+        runner=runner,
+        cwd=DSA_WORKSPACE_DIR,
+        result_parser=result_parser
+    )
+    
+    return runner, pipeline
+    
+if __name__ == '__main__':
+    args = handle_args()  
+    
+    testcases = parse_testcases(TESTCASES_FILE, CUR_TEST_DIR)
+    
+    runner, pipeline = create_pipeline(args.mode)
+    
+    if args.mode == "analysis":
+        pipeline.analyze()
+    else:
+        env = os.environ.copy()
+
+        runner.run(
+            command=[
+                "bash", CUR_TEST_DIR / "setup_dsa.sh",
+                str(args.download_repo).lower(),
+            ],
+            log_name="run",
+            cwd=CUR_TEST_DIR,
+            env=env
+        )
+
+        pipeline.run(args.mode, testcases)
