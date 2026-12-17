@@ -13,17 +13,10 @@ CUR_TEST_DIR = Path(__file__).resolve().parent
 TESTCASES_FILE = CUR_TEST_DIR / "testcases.txt"
 
 # Mojo infrastructure
-MOJO_OPSET_WORKSPACE_DIR = CUR_TEST_DIR / "triton-ascend-kernels"
+DSA_WORKSPACE_DIR = CUR_TEST_DIR / "triton_ascend_kernels"
 
 # misc
-NPU_PROFILING_DIR = MOJO_OPSET_WORKSPACE_DIR / "npu_profiling"
-
-kernel_names = [
-    "flex_attention_kernel",
-    "flex_attention_backward_dq_kernel",
-    "flex_attention_backward_dkdv_kernel",
-    "flex_attention_backward_dkdv_kernel_tasklist"
-]
+NPU_PROFILING_DIR = DSA_WORKSPACE_DIR / "npu_profiling"
 
 def handle_args():
     parser = argparse.ArgumentParser()
@@ -46,7 +39,7 @@ def create_pipeline(mode):
     if mode != "analysis":
         result_parser = lambda perf_dir, test_script, test_name, perf_name, seed_file=None: parse_hw_950_perf(
             NPU_PROFILING_DIR,
-            kernel_names,
+            None,
             perf_dir,
             test_script,
             test_name,
@@ -64,7 +57,7 @@ def create_pipeline(mode):
     
     pipeline = TestPipeline(
         runner=runner,
-        cwd=MOJO_OPSET_WORKSPACE_DIR,
+        cwd=DSA_WORKSPACE_DIR,
         result_parser=result_parser
     )
     

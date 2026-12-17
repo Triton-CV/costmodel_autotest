@@ -1,0 +1,1 @@
+triton_ascend_kernels/tests/attention/test_dsa_lightning_indexer.py::test_dsa_lightning_indexer
