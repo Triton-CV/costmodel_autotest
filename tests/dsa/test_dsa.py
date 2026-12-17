@@ -13,7 +13,7 @@ CUR_TEST_DIR = Path(__file__).resolve().parent
 TESTCASES_FILE = CUR_TEST_DIR / "testcases.txt"
 
 # Mojo infrastructure
-DSA_WORKSPACE_DIR = CUR_TEST_DIR / "triton-ascend-kernels"
+DSA_WORKSPACE_DIR = CUR_TEST_DIR / "triton_ascend_kernels"
 
 # misc
 NPU_PROFILING_DIR = DSA_WORKSPACE_DIR / "npu_profiling"
