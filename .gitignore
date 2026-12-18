@@ -39,5 +39,7 @@ logs/
 /tests/dsa/triton-ascend-kernels
 /tests/dsa/triton_ascend_kernels
 
+/tests/flex_master/mojo_opset
+
 *.csv
 
