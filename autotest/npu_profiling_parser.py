@@ -85,3 +85,95 @@ def parse_hw_950_perf(npu_profiling_dir, kernel_names, output_dir, test_script, 
     result.to_csv(output_file, index=False)
     
     return output_file
+
+import json
+from pathlib import Path
+import pandas as pd
+from statistics import median
+
+def parse_perf_json(
+    json_file,
+    kernel_names,
+    output_dir,
+    test_script,
+    test_name,
+    output_filename="perf",
+    seed_file=None
+):
+    with open(json_file, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    rows = []
+
+    for case in data["cases"]:
+        case_id = case["id"]
+        parameters = case.get("parameters", {})
+        metrics = case.get("metrics", {})
+
+        test_script, test_name = case_id.split("::", 1)
+
+        profiler_span = metrics.get("profiler_span_us", {})
+        e2e = metrics.get("e2e_us", {})
+
+        # Group kernel durations by name for each sample
+        kernel_samples = {}
+
+        for sample in profiler_span.get("kernels", []):
+            sample_durations = {}
+
+            for kernel in sample:
+                name = kernel["name"]
+
+                if "aclnn" in name:
+                    continue
+
+                if kernel_names is not None and name not in kernel_names:
+                    continue
+
+                sample_durations[name] = (
+                    sample_durations.get(name, 0)
+                    + kernel["duration_us"]
+                )
+
+            for name, duration in sample_durations.items():
+                kernel_samples.setdefault(name, []).append(duration)
+
+        for name, durations in kernel_samples.items():
+            rows.append({
+                "Test Script": Path(test_script).name,
+                "Test Name": test_name,
+                "NPU profiling subdir": "Default",
+                "Name": name,
+                "Input Shapes": json.dumps(
+                    parameters.get("data_lens", []),
+                    separators=(",", ":"),
+                ),
+                "Input Data Types": parameters.get("dtype"),
+                "Duration(us)": median(durations)
+            })
+
+    if not rows:
+        print("[ERROR] No kernel results found")
+        return
+
+    result = pd.DataFrame(rows)
+
+    if seed_file is not None:
+        seed_table = parse_kernel_status_seed(seed_file)
+
+        result = result.merge(
+            seed_table,
+            on="Name",
+            how="left",
+        )
+
+    if output_dir is not None:
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        output_file = output_dir / f"{output_filename}.csv"
+        result.to_csv(output_file, index=False)
+
+        return output_file
+
+    return result

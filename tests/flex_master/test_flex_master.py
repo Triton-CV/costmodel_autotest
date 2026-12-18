@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from autotest.runner import TestRunner
-from autotest.npu_profiling_parser import parse_hw_950_perf
+from autotest.npu_profiling_parser import parse_perf_json
 
 from autotest.pipeline import *
 from autotest.misc import parse_testcases
@@ -16,7 +16,9 @@ TESTCASES_FILE = CUR_TEST_DIR / "testcases.txt"
 MOJO_OPSET_WORKSPACE_DIR = CUR_TEST_DIR / "mojo_opset"
 
 # misc
-NPU_PROFILING_DIR = MOJO_OPSET_WORKSPACE_DIR / "npu_profiling"
+# NPU_PROFILING_DIR = MOJO_OPSET_WORKSPACE_DIR / "npu_profiling"
+RESULT_JSON = MOJO_OPSET_WORKSPACE_DIR / "tests" / "performance" / "results" / "current.json"
+NPU_PROFILING_DIR = None
 
 # kernel_names = [
 #     "flex_attention_kernel",
@@ -44,8 +46,8 @@ def handle_args():
 def create_pipeline(mode):
     result_parser=None
     if mode != "analysis":
-        result_parser = lambda perf_dir, test_script, test_name, perf_name, seed_file=None: parse_hw_950_perf(
-            NPU_PROFILING_DIR,
+        result_parser = lambda perf_dir, test_script, test_name, perf_name, seed_file=None: parse_perf_json(
+            RESULT_JSON,
             None,
             perf_dir,
             test_script,
