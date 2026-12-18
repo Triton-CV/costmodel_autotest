@@ -58,7 +58,7 @@ def create_pipeline(mode):
         workspace=Path(os.environ["WORKSPACE"]),
         test_dir=CUR_TEST_DIR,
         run_mode=mode,
-        log_name="flex_attention",
+        log_name="flex_950perf",
         npu_profiling_dir=NPU_PROFILING_DIR
     )        
     

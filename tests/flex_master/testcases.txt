@@ -1,0 +1,2 @@
+mojo_opset/tests/performance/functions/test_flex_attention.py::test_flex_attention
+mojo_opset/tests/performance/functions/test_flex_attention_v2.py::test_flex_attention_v2
